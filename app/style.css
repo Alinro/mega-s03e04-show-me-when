@@ -4,7 +4,7 @@ h1 { margin: 0; font-size: 22px; }
 .sub { margin: 2px 0 0; color: #666; }
 .status.warn { color: #b00020; }
 .list { list-style: none; margin: 0; padding: 0; max-width: 1060px; }
-.row { display: grid; grid-template-columns: 90px 50px 1fr 130px 110px; gap: 12px; align-items: center; min-height: 44px; padding: 0 12px; border-bottom: 1px solid #e5e5e5; background: #fff; transition: background-color 1.2s; }
+.row { display: grid; grid-template-columns: 90px 50px 1fr 130px 150px; gap: 12px; align-items: center; min-height: 44px; padding: 0 12px; border-bottom: 1px solid #e5e5e5; background: #fff; transition: background-color 1.2s; }
 .row.is-new { background: #fff7d6; }
 .row.is-acked { background: #f3f8f3; }
 .row .id { font-family: ui-monospace, monospace; }
@@ -21,3 +21,11 @@ h1 { margin: 0; font-size: 22px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .empty { color: #666; padding: 16px 12px; }
 footer { color: #777; font-size: 13px; }
+.confirm { border: 0; border-radius: 10px; padding: 20px 24px; max-width: 520px; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+.confirm::backdrop { background: rgba(0,0,0,.35); }
+.confirm-title { margin: 0 0 6px; font-size: 13px; color: #666; text-transform: uppercase; letter-spacing: .04em; }
+.confirm-text { margin: 0 0 18px; font-size: 16px; }
+.confirm-id { font-family: ui-monospace, monospace; font-size: 18px; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.btn { font: inherit; padding: 6px 16px; border: 1px solid #1d1d1f; border-radius: 6px; background: #fff; cursor: pointer; }
+.btn.primary { background: #1d1d1f; color: #fff; }

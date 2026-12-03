@@ -51,12 +51,46 @@ function buildRow(i) {
     cell.append(ackedMark(acked.get(i.id)));
   } else {
     const btn = el('button', { type: 'button', 'data-testid': 'ack', class: 'ack' }, 'Ack');
-    btn.addEventListener('click', () => onAck(i.id, li, cell, btn));
+    // R7: Ack asks to confirm first, naming the incident this row holds.
+    btn.addEventListener('click', () => askToConfirm(i, () => onAck(i.id, li, cell, btn)));
     cell.append(btn);
   }
   li.append(cell);
   return li;
 }
+
+// R7: the confirm. It names the incident id the clicked row holds, so an Ack that landed on the wrong row
+// (the list moves while new incidents arrive) shows the wrong id before anything is sent.
+const confirmBox = document.querySelector('[data-testid="confirm"]');
+const confirmText = confirmBox.querySelector('[data-role="confirm-text"]');
+const confirmAck = confirmBox.querySelector('[data-testid="confirm-ack"]');
+const confirmCancel = confirmBox.querySelector('[data-testid="confirm-cancel"]');
+let onConfirm = null;
+
+function askToConfirm(i, then) {
+  onConfirm = then;
+  confirmText.replaceChildren(
+    'Ack ',
+    el('strong', { class: 'confirm-id' }, i.id),
+    ` · ${i.severity} · ${i.service} · ${i.region} · ${i.summary}?`,
+  );
+  confirmAck.textContent = `Ack ${i.id}`;
+  if (!confirmBox.open) confirmBox.showModal();
+  confirmAck.focus();
+}
+
+function closeConfirm() {
+  onConfirm = null;
+  if (confirmBox.open) confirmBox.close();
+}
+
+confirmAck.addEventListener('click', () => {
+  const then = onConfirm;
+  closeConfirm();
+  then?.();
+});
+confirmCancel.addEventListener('click', closeConfirm);
+confirmBox.addEventListener('close', () => (onConfirm = null)); // Escape closes it too
 
 async function onAck(id, li, cell, btn) {
   btn.disabled = true;

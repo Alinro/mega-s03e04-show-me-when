@@ -115,6 +115,43 @@ if (mode === 'shift') {
   await pause(3500);
   await note('ack-incident', `${under} shows acked, ${target} still open`);
   await pause(3000);
+} else if (mode === 'confirm') {
+  // R7: the same misaim as step 1; the confirm names the row the click landed on, on-call cancels and acks the one meant.
+  const ids = await rowIds();
+  const target = ids[2];
+  const box = await page.locator(`[data-testid="incident-row"][data-id="${target}"] [data-testid="ack"]`).boundingBox();
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y, { steps: 25 });
+  await note('ack-incident', `pointer on Ack of ${target} (3rd row), reading it before the click`, { target });
+  const top = (await rowIds())[0];
+  await page.waitForFunction((id) => document.querySelector('[data-testid="incident-row"]')?.dataset.id !== id, top, { timeout: 30000 });
+  await pause(250);
+  const under = await page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.closest('[data-testid="incident-row"]')?.dataset.id, [x, y]);
+  await page.mouse.click(x, y);
+  const confirm = page.locator('[data-testid="confirm"]');
+  await confirm.waitFor();
+  const named = await confirm.innerText();
+  await note('ack-incident', `new row arrived; the click landed on ${under}: confirm names ${under}, not ${target}, nothing sent`, { target, clicked: under, confirmText: named });
+  await pause(3500);
+  const cancel = await page.locator('[data-testid="confirm-cancel"]').boundingBox();
+  await page.mouse.move(cancel.x + cancel.width / 2, cancel.y + cancel.height / 2, { steps: 15 });
+  await page.mouse.click(cancel.x + cancel.width / 2, cancel.y + cancel.height / 2);
+  await note('ack-incident', `cancel: confirm closed, ${under} not acked`);
+  await pause(1500);
+  const right = page.locator(`[data-testid="incident-row"][data-id="${target}"] [data-testid="ack"]`);
+  const rb = await right.boundingBox();
+  await page.mouse.move(rb.x + rb.width / 2, rb.y + rb.height / 2, { steps: 15 });
+  await right.click();
+  await confirm.waitFor();
+  await note('ack-incident', `Ack on ${target}: confirm names ${target}`, { target, confirmText: await confirm.innerText() });
+  await pause(3000);
+  const ok = await page.locator('[data-testid="confirm-ack"]').boundingBox();
+  await page.mouse.move(ok.x + ok.width / 2, ok.y + ok.height / 2, { steps: 15 });
+  await page.mouse.click(ok.x + ok.width / 2, ok.y + ok.height / 2);
+  await page.locator(`[data-testid="incident-row"][data-id="${target}"] [data-testid="acked"]`).waitFor();
+  await note('ack-incident', `confirmed: ${target} acked; ${under} still open`, { target, clicked: under });
+  await pause(4000);
 } else {
   const ids = await rowIds();
   const target = ids[1];
