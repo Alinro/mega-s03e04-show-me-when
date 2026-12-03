@@ -1,4 +1,5 @@
 # Deploys the board to GitHub Pages on every push to main, stamped with the commit sha (R6).
+# Recordings live on the media branch; re-run this workflow on main to publish a new one without a new sha.
 name: pages
 on:
   push:
@@ -20,6 +21,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sh scripts/build.sh "$GITHUB_SHA"
+      - name: Add the recordings from the media branch (served at /media/, no new build sha)
+        run: |
+          if git ls-remote --exit-code --heads origin media; then
+            git fetch --depth 1 origin media
+            mkdir -p dist/media
+            git archive FETCH_HEAD | tar -x -C dist/media
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
